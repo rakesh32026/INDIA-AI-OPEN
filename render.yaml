@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    region: ohio
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SIM_ENABLED
+        value: "true"
+      - key: SIM_INTERVAL_MS
+        value: "2500"
+      - key: MATCH_OVERS
+        value: "5"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Match Admin
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import express from "express";
 import cors from "cors";
 import { healthRouter } from "./routes/health";
@@ -25,6 +27,19 @@ export function createApp() {
   app.use("/api/*", (_req, res) => {
     res.status(404).json({ error: "API route not found" });
   });
+
+  // Single-service deploy: serve built React frontend from client/dist
+  const clientDist = path.resolve(__dirname, "..", "..", "client", "dist");
+  if (fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api") || req.path.startsWith("/ws")) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(clientDist, "index.html"));
+    });
+  }
 
   app.use(errorHandler);
   return app;
