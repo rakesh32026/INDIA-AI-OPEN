@@ -4,7 +4,8 @@ import { prisma } from "./db";
 import { createApp } from "./app";
 import { initPubSub } from "./ws/pubsub";
 import { createWsHub } from "./ws/hub";
-import { loadScoreboardForBall } from "./services/matchService";
+import { loadScoreboardForBall, registerAdvanceHooks } from "./services/matchService";
+import { scoreCompletedOver } from "./services/predictionService";
 import { MatchSimulator } from "./services/simulator";
 
 async function main() {
@@ -14,6 +15,12 @@ async function main() {
 
   const hub = createWsHub(loadScoreboardForBall);
   hub.attach(server);
+
+  registerAdvanceHooks({
+    onOverCompleted: async (params) => {
+      await scoreCompletedOver(params);
+    },
+  });
 
   const simulator = new MatchSimulator("demo", config.SIM_INTERVAL_MS);
   simulator.start();
