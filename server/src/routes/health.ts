@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { prisma } from "../db";
-import { config } from "../config";
 
 export const healthRouter = Router();
 
@@ -9,18 +8,12 @@ healthRouter.get("/", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Explicit database readiness check against Neon Lakebase Postgres
-healthRouter.get("/db", async (_req, res, next) => {
+// Database readiness check — intentionally exposes no database or branch names
+healthRouter.get("/db", async (_req, res) => {
   try {
-    const rows = await prisma.$queryRaw<Array<{ ok: number; current_database: string }>>`
-      SELECT 1 AS ok, current_database() AS current_database
-    `;
-    res.json({
-      status: "ok",
-      database: rows[0]?.current_database ?? "unknown",
-      branch: config.NEON_BRANCH ?? null,
-    });
-  } catch (err) {
-    next(err);
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "error" });
   }
 });

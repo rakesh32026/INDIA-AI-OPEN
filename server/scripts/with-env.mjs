@@ -6,9 +6,14 @@ import dotenv from "dotenv";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..", "..");
 
-// Load .env.local first (written by `neon deploy` / `neon env pull`), then .env
-dotenv.config({ path: path.join(rootDir, ".env.local") });
-dotenv.config({ path: path.join(rootDir, ".env") });
+// Support explicit ENV_FILE (e.g. .env.test for tests) so tests never touch production
+const envFile = process.env.ENV_FILE;
+if (envFile) {
+  dotenv.config({ path: path.resolve(rootDir, envFile), override: true });
+} else {
+  dotenv.config({ path: path.join(rootDir, ".env.local") });
+  dotenv.config({ path: path.join(rootDir, ".env") });
+}
 
 const [, , cmd, ...args] = process.argv;
 if (!cmd) {

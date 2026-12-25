@@ -3,6 +3,7 @@ import cors from "cors";
 import { healthRouter } from "./routes/health";
 import { authRouter } from "./routes/auth";
 import { matchesRouter } from "./routes/matches";
+import { simulateRouter } from "./routes/simulate";
 import { errorHandler } from "./middleware/errorHandler";
 
 export function createApp() {
@@ -13,6 +14,7 @@ export function createApp() {
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/matches", matchesRouter);
+  app.use("/api/matches", simulateRouter);
 
   app.use("/api/*", (_req, res) => {
     res.status(404).json({ error: "API route not found" });

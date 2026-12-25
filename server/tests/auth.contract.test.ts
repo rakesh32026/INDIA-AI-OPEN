@@ -66,12 +66,13 @@ describe("Phase 1: DB + Auth contract tests", () => {
     assert.deepEqual(body, { status: "ok" });
   });
 
-  it("GET /api/health/db verifies live Postgres connectivity", async () => {
+  it("GET /api/health/db verifies live Postgres connectivity without leaking DB or branch names", async () => {
     const res = await fetch(`${baseUrl}/api/health/db`);
     assert.equal(res.status, 200);
-    const body = (await res.json()) as { status: string; database: string };
-    assert.equal(body.status, "ok");
-    assert.ok(body.database.length > 0);
+    const body = (await res.json()) as Record<string, unknown>;
+    assert.deepEqual(body, { status: "ok" });
+    assert.equal("database" in body, false);
+    assert.equal("branch" in body, false);
   });
 
   it("GET /api/matches returns the seeded 'demo' match", async () => {
