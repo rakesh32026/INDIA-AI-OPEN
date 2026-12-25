@@ -6,6 +6,8 @@ import { initPubSub } from "./ws/pubsub";
 import { createWsHub } from "./ws/hub";
 import { loadScoreboardForBall, registerAdvanceHooks } from "./services/matchService";
 import { scoreCompletedOver } from "./services/predictionService";
+import { generateAndBroadcastCommentary } from "./services/commentaryService";
+import { generateAndBroadcastInningsSummary } from "./services/inningsSummaryService";
 import { MatchSimulator } from "./services/simulator";
 
 async function main() {
@@ -19,6 +21,17 @@ async function main() {
   registerAdvanceHooks({
     onOverCompleted: async (params) => {
       await scoreCompletedOver(params);
+    },
+    onBallBroadcasted: (ball) => {
+      // Fire-and-forget: never delays the live ball feed
+      void generateAndBroadcastCommentary(ball).catch((err) =>
+        console.error("Commentary generation failed:", err),
+      );
+    },
+    onInningsCompleted: (params) => {
+      void generateAndBroadcastInningsSummary(params).catch((err) =>
+        console.error("Innings summary generation failed:", err),
+      );
     },
   });
 
