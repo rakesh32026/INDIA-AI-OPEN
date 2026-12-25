@@ -1,0 +1,22 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build -w shared && npm run db:generate && npm run build -w server",
+    "start": "npm run start -w server",
+    "dev": "npm run dev -w server",
+    "db:generate": "npm run db:generate -w server",
+    "db:push": "npm run db:push -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server",
+    "test": "npm run test -w server"
+  },
+  "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32"
+  }
+}

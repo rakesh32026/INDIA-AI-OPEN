@@ -1,0 +1,23 @@
+import express from "express";
+import cors from "cors";
+import { healthRouter } from "./routes/health";
+import { authRouter } from "./routes/auth";
+import { matchesRouter } from "./routes/matches";
+import { errorHandler } from "./middleware/errorHandler";
+
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  app.use("/api/health", healthRouter);
+  app.use("/api/auth", authRouter);
+  app.use("/api/matches", matchesRouter);
+
+  app.use("/api/*", (_req, res) => {
+    res.status(404).json({ error: "API route not found" });
+  });
+
+  app.use(errorHandler);
+  return app;
+}

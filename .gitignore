@@ -1,0 +1,9 @@
+.neon
+node_modules/
+.env.local
+.env
+dist/
+shared/dist/
+server/dist/
+client/dist/
+*.log
