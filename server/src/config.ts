@@ -33,7 +33,7 @@ const envSchema = z.object({
   MATCH_OVERS: z.coerce.number().int().min(1).max(50).default(5),
   REDIS_URL: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL: z.string().default("llama-3.1-8b-instant"),
+  GROQ_MODEL: z.string().default("qwen/qwen3.8-27b"),
   AI_TIMEOUT_MS: z.coerce.number().int().min(500).max(10000).default(3000),
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),

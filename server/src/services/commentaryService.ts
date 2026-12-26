@@ -62,7 +62,7 @@ export async function generateAndBroadcastCommentary(ball: BallDTO): Promise<{ t
         system:
           "You are a lively cricket commentator. Write EXACTLY ONE crisp sentence (max 20 words) describing ONLY the single ball provided in JSON. Do NOT mention match totals, scores, wickets in hand, or any number not in the JSON.",
         user: JSON.stringify(facts),
-        maxTokens: 60,
+        maxTokens: 100,
         temperature: 0.4,
         timeoutMs: 2500,
       });
