@@ -8,6 +8,7 @@ import { loadScoreboardForBall, registerAdvanceHooks } from "./services/matchSer
 import { scoreCompletedOver } from "./services/predictionService";
 import { generateAndBroadcastCommentary } from "./services/commentaryService";
 import { generateAndBroadcastInningsSummary } from "./services/inningsSummaryService";
+import { sendWicketPushNotifications } from "./services/pushService";
 import { MatchSimulator } from "./services/simulator";
 
 async function main() {
@@ -27,6 +28,11 @@ async function main() {
       void generateAndBroadcastCommentary(ball).catch((err) =>
         console.error("Commentary generation failed:", err),
       );
+      if (ball.isWicket) {
+        void sendWicketPushNotifications(ball).catch((err) =>
+          console.error("Wicket push notification failed:", err),
+        );
+      }
     },
     onInningsCompleted: (params) => {
       void generateAndBroadcastInningsSummary(params).catch((err) =>

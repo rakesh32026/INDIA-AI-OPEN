@@ -35,6 +35,9 @@ const envSchema = z.object({
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default("llama-3.1-8b-instant"),
   AI_TIMEOUT_MS: z.coerce.number().int().min(500).max(10000).default(3000),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default("mailto:admin@krikbuzz.local"),
 });
 
 const parsed = envSchema.safeParse(process.env);

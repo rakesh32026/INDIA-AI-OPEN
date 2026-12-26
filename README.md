@@ -43,6 +43,15 @@ flowchart LR
 | `POST` | `/api/matches/:id/chat` | Bearer | `{text}` (5 msg / 10 s → `429`; moderation block → `422`) |
 | `POST` | `/api/matches/:id/ask` | Public/Bearer | `{question}` → `{"answer":"..."}` |
 | `POST` | `/api/matches/:id/simulate` | Admin | Advances one ball |
+| `GET` | `/api/push/vapid-public-key` | Public | Returns `{publicKey}` for Web Push wicket alerts |
+| `POST` | `/api/push/subscribe` | Public/Bearer | Saves Web Push subscription for wicket alerts |
+| `POST` | `/api/push/unsubscribe` | Public | Removes a Web Push subscription |
+
+## Bonus Features Included
+
+- **Offline PWA Scorecard**: `manifest.webmanifest`, SVG app icons, and `sw.js` cache the app shell and scorecard APIs (`network-first` with offline fallback), backed by a `localStorage` snapshot and an offline status banner.
+- **Wicket Push Notifications**: Full Web Push (`web-push` + VAPID keys + `PushSubscription` table) triggered asynchronously on every wicket (with automatic `404`/`410` endpoint cleanup), plus in-tab `Notification` fallback and an animated `WICKET!` toast.
+- **Voice "Ask the Match"**: Microphone button powered by the Web Speech API (`en-IN`) transcribes spoken questions and submits them directly to `/api/matches/:id/ask`, with optional *Read aloud* (`speechSynthesis`).
 
 ## Local Setup
 

@@ -82,4 +82,16 @@ export const api = {
     request<{ summaries: InningsSummaryDTO[] }>(`/api/matches/${encodeURIComponent(matchId)}/summaries`),
   simulateBall: (matchId: string, token: string) =>
     request<{ ball: BallDTO }>(`/api/matches/${encodeURIComponent(matchId)}/simulate`, { method: "POST" }, token),
+  getVapidPublicKey: () => request<{ publicKey: string }>("/api/push/vapid-public-key"),
+  subscribePush: (matchId: string, subscription: PushSubscriptionJSON, token?: string | null) =>
+    request<{ ok: boolean }>(
+      "/api/push/subscribe",
+      { method: "POST", body: JSON.stringify({ matchId, subscription }) },
+      token,
+    ),
+  unsubscribePush: (endpoint: string) =>
+    request<{ ok: boolean }>("/api/push/unsubscribe", {
+      method: "POST",
+      body: JSON.stringify({ endpoint }),
+    }),
 };
