@@ -11,6 +11,16 @@ import { Leaderboard } from "./components/Leaderboard.jsx";
 import { ChatPanel } from "./components/ChatPanel.jsx";
 import { AskBox } from "./components/AskBox.jsx";
 import { InningsSummaryCard } from "./components/InningsSummaryCard.jsx";
+import {
+  ActivityIcon,
+  BellIcon,
+  DownloadIcon,
+  MessageIcon,
+  SparklesIcon,
+  WifiOffIcon,
+  XIcon,
+  ZapIcon,
+} from "./components/Icons.jsx";
 
 const MATCH_ID = "demo";
 const OFFLINE_CACHE_KEY = `krikbuzz_offline_${MATCH_ID}`;
@@ -235,26 +245,30 @@ export function App() {
   };
 
   const wsBadge = isOffline
-    ? { text: "OFFLINE", cls: "bg-amber-500/20 text-amber-200 border-amber-500/40", dot: "bg-amber-400" }
+    ? { text: "OFFLINE", cls: "bg-amber-500/20 text-amber-200 border-amber-400/40", dot: "bg-amber-400" }
     : wsStatus === "connected"
-      ? { text: "LIVE", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", dot: "bg-emerald-400 animate-pulse" }
+      ? { text: "LIVE", cls: "bg-rose-500/20 text-rose-200 border-rose-400/45", dot: "bg-rose-500 animate-pulse" }
       : wsStatus === "reconnecting" || wsStatus === "connecting"
-        ? { text: "SYNCING", cls: "bg-amber-500/20 text-amber-200 border-amber-500/40", dot: "bg-amber-400 animate-pulse" }
-        : { text: "OFFLINE", cls: "bg-rose-500/20 text-rose-200 border-rose-500/40", dot: "bg-rose-400" };
+        ? { text: "SYNCING", cls: "bg-amber-500/20 text-amber-200 border-amber-400/40", dot: "bg-amber-400 animate-pulse" }
+        : { text: "OFFLINE", cls: "bg-slate-800 text-slate-300 border-slate-700", dot: "bg-slate-400" };
 
   return (
-    <div className="min-h-screen bg-[#07101c] text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#07101c]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-sm font-black text-slate-950">
+    <div className="min-h-screen text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#050c17]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 font-display text-sm font-black text-slate-950 shadow-lg shadow-emerald-950/60">
               KB
             </div>
-            <div>
-              <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">Krikbuzz Live</h1>
-              <p className="hidden text-[11px] text-slate-400 sm:block">Real-time cricket match centre (Java + JS)</p>
+            <div className="leading-tight">
+              <h1 className="font-display text-base font-bold tracking-tight text-white sm:text-lg">
+                Krikbuzz <span className="text-emerald-400">Live</span>
+              </h1>
+              <p className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-400 sm:block">
+                Match Centre · Java &amp; JS
+              </p>
             </div>
-            <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${wsBadge.cls}`}>
+            <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider ${wsBadge.cls}`}>
               <span className={`h-2 w-2 rounded-full ${wsBadge.dot}`} aria-hidden="true" />
               {wsBadge.text}
             </span>
@@ -265,8 +279,9 @@ export function App() {
               <button
                 type="button"
                 onClick={() => void handleInstall()}
-                className="hidden rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200 transition hover:bg-sky-500/25 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200 transition hover:bg-sky-500/25 sm:inline-flex"
               >
+                <DownloadIcon className="h-3.5 w-3.5" />
                 Install
               </button>
             )}
@@ -276,13 +291,15 @@ export function App() {
                 disabled={alerts.busy}
                 onClick={() => void alerts.toggle()}
                 aria-pressed={alerts.enabled}
-                className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                aria-label="Toggle wicket push alerts"
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
                   alerts.enabled
-                    ? "border-rose-500/50 bg-rose-500/20 text-rose-200"
-                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-white"
+                    ? "border-rose-400/50 bg-rose-500/20 text-rose-200"
+                    : "border-slate-700/80 bg-slate-900/90 text-slate-300 hover:border-slate-500 hover:text-white"
                 }`}
               >
-                {alerts.enabled ? "Alerts On" : "Alerts"}
+                <BellIcon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{alerts.enabled ? "Alerts On" : "Alerts"}</span>
               </button>
             )}
             {user?.role === "admin" && (
@@ -290,21 +307,28 @@ export function App() {
                 type="button"
                 disabled={simLoading}
                 onClick={() => void handleAdminAdvance()}
-                className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-50"
+                className="rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-50"
               >
                 {simLoading ? "…" : "+1 Ball"}
               </button>
             )}
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden text-xs font-medium text-slate-300 sm:inline">
-                  {user.name}
-                  {user.role === "admin" ? " (admin)" : ""}
-                </span>
+                <div className="hidden items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-1 sm:flex">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-300">
+                    {(user.name || "U").slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-200">{user.name}</span>
+                  {user.role === "admin" && (
+                    <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
+                      Admin
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={logout}
-                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+                  className="rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
                 >
                   Log out
                 </button>
@@ -313,7 +337,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowAuth(true)}
-                className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+                className="rounded-xl bg-gradient-to-r from-emerald-400 to-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-950/60 transition hover:brightness-110"
               >
                 Sign in
               </button>
@@ -322,36 +346,39 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-4 px-4 py-4 pb-12 sm:py-6">
+      <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 pb-14 sm:px-6 sm:py-6">
         {isOffline && (
-          <div role="status" className="rounded-xl border border-amber-500/40 bg-amber-950/50 px-4 py-2.5 text-xs font-medium text-amber-200">
-            Offline mode — showing your cached scorecard. Live updates will resume automatically when you reconnect.
+          <div role="status" className="flex items-center gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-950/45 px-4 py-2.5 text-xs font-medium text-amber-200">
+            <WifiOffIcon className="h-4 w-4 shrink-0 text-amber-300" />
+            <span>Offline mode — showing your cached scorecard. Live updates will resume automatically when you reconnect.</span>
           </div>
         )}
 
         {alerts.notice && (
-          <div role="status" className="flex items-center justify-between rounded-xl border border-sky-500/30 bg-sky-950/40 px-4 py-2 text-xs text-sky-200">
+          <div role="status" className="flex items-center justify-between rounded-2xl border border-sky-400/30 bg-sky-950/40 px-4 py-2.5 text-xs text-sky-200">
             <span>{alerts.notice}</span>
             <button type="button" onClick={alerts.clearNotice} className="ml-3 text-sky-300 hover:text-white" aria-label="Dismiss notification message">
-              ✕
+              <XIcon className="h-4 w-4" />
             </button>
           </div>
         )}
 
         {wicketToast && (
-          <div role="alert" className="flex items-center justify-between rounded-2xl border border-rose-500/60 bg-gradient-to-r from-rose-950 via-rose-900/80 to-rose-950 px-4 py-3 shadow-lg">
+          <div role="alert" className="animate-wicket flex items-center justify-between rounded-2xl border border-rose-400/70 bg-gradient-to-r from-rose-950 via-rose-900/90 to-rose-950 px-4 py-3.5 shadow-xl">
             <div className="flex items-center gap-3">
-              <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-xs font-black tracking-wider text-white">WICKET!</span>
+              <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-xs font-black tracking-wider text-white">
+                WICKET!
+              </span>
               <span className="text-sm font-semibold text-rose-100">{wicketToast.text}</span>
             </div>
             <button type="button" onClick={() => setWicketToast(null)} className="text-rose-300 hover:text-white" aria-label="Dismiss wicket alert">
-              ✕
+              <XIcon className="h-4 w-4" />
             </button>
           </div>
         )}
 
         {error && (
-          <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
+          <div role="alert" className="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200">
             {error}
           </div>
         )}
@@ -359,19 +386,26 @@ export function App() {
         <Scoreboard
           title={match?.title || "India vs Australia — Live Demo"}
           scoreboard={scoreboard}
+          balls={balls}
           latestBall={balls[0] || null}
           loading={loading}
         />
 
         <InningsSummaryCard summary={latestSummary} />
 
+        {/* Mobile keyboard-navigable tab bar */}
         <div
-          className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-800 bg-[#0d1929] p-1 lg:hidden"
+          className="glass-card grid grid-cols-4 gap-1 rounded-2xl p-1 lg:hidden"
           role="tablist"
           aria-label="Match centre sections"
           onKeyDown={handleTabKeyDown}
         >
-          {[["feed", "Feed"], ["predict", "Predict"], ["chat", "Chat"], ["ask", "Ask AI"]].map(([id, label]) => (
+          {[
+            ["feed", "Feed", ActivityIcon],
+            ["predict", "Predict", ZapIcon],
+            ["chat", "Chat", MessageIcon],
+            ["ask", "Ask AI", SparklesIcon],
+          ].map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
@@ -379,21 +413,23 @@ export function App() {
               aria-selected={activeTab === id}
               tabIndex={activeTab === id ? 0 : -1}
               onClick={() => setActiveTab(id)}
-              className={`rounded-xl py-2 text-xs font-bold transition ${
-                activeTab === id ? "bg-emerald-500 text-slate-950" : "text-slate-300 hover:text-white"
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-bold transition ${
+                activeTab === id ? "bg-emerald-500 text-slate-950 shadow" : "text-slate-300 hover:text-white"
               }`}
             >
-              {label}
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
             </button>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className={`space-y-4 lg:col-span-5 lg:block ${activeTab === "feed" ? "block" : "hidden"}`}>
+        {/* Desktop 3-column broadcast layout */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className={`space-y-5 lg:col-span-5 lg:block ${activeTab === "feed" ? "block" : "hidden"}`}>
             <BallFeed balls={balls} loading={loading} />
           </div>
 
-          <div className={`space-y-4 lg:col-span-4 lg:block ${activeTab === "predict" ? "block" : "hidden"}`}>
+          <div className={`space-y-5 lg:col-span-4 lg:block ${activeTab === "predict" ? "block" : "hidden"}`}>
             <PredictionPanel
               matchId={MATCH_ID}
               target={scoreboard?.nextPredictionTarget || null}
@@ -405,7 +441,7 @@ export function App() {
             <Leaderboard entries={leaderboard} loading={loading} currentUserId={user?.id} />
           </div>
 
-          <div className="space-y-4 lg:col-span-3">
+          <div className="space-y-5 lg:col-span-3">
             <div className={`lg:block ${activeTab === "ask" ? "block" : "hidden"}`}>
               <AskBox matchId={MATCH_ID} token={token} />
             </div>
@@ -421,6 +457,10 @@ export function App() {
           </div>
         </div>
       </main>
+
+      <footer className="border-t border-slate-800/70 py-6 text-center text-[11px] text-slate-500">
+        Krikbuzz Live · Real-time cricket powered by Java 21, Spring Boot, WebSockets, PostgreSQL &amp; Groq AI
+      </footer>
 
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} onSuccess={setSession} />}
     </div>
