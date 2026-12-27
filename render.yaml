@@ -4,7 +4,7 @@ services:
     runtime: node
     region: ohio
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: node server/dist/index.js
     healthCheckPath: /api/health
     envVars:
@@ -32,9 +32,3 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: qwen/qwen3.8-27b
-      - key: VAPID_PUBLIC_KEY
-        sync: false
-      - key: VAPID_PRIVATE_KEY
-        sync: false
-      - key: REDIS_URL
-        sync: false

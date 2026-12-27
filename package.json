@@ -1,6 +1,9 @@
 {
   "name": "krikbuzz-live",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "workspaces": [
     "shared",
     "server",
