@@ -8,4 +8,5 @@ dist/
 shared/dist/
 server/dist/
 client/dist/
+backend/target/
 *.log

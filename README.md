@@ -1,29 +1,29 @@
-# Krikbuzz Live
+# Krikbuzz Live (Java 21 + Spring Boot + Plain JavaScript)
 
-Real-time cricket match centre with AI commentary, over predictions, moderated live chat, and hallucination-guarded match Q&A — deployed as **one single service** (Express serves `/api`, `/ws`, and the built React frontend on the same origin).
+Real-time cricket match centre with AI commentary, over predictions, moderated live chat, and hallucination-guarded match Q&A — deployed as **one single Docker service** (Spring Boot serves `/api`, `/ws`, and the built React JavaScript frontend on the same origin).
+
+> **Zero TypeScript**: 100% **Java 21 (Spring Boot 3.4)** backend + **plain JavaScript (React 19 + Vite + Tailwind)** frontend.
 
 ## Stack
 
-- **Language**: TypeScript everywhere (`shared`, `server`, `client`)
-- **Frontend**: React 19 + Vite + Tailwind CSS (mobile-first, accessible)
-- **Backend**: Node.js + Express + native `ws` WebSockets (no Socket.IO)
-- **Database**: PostgreSQL (Neon) + Prisma ORM (pooled runtime URL + direct migration URL)
-- **Scaling (optional)**: Redis pub/sub + distributed simulator leader lock + distributed chat rate limit (enabled only when `REDIS_URL` is set)
-- **AI**: Groq behind one swappable `LLMProvider` interface (`server/src/ai/llmProvider.ts`), with deterministic mock/template fallbacks when `GROQ_API_KEY` is unset or rate-limited
+- **Backend**: Java 21 + Spring Boot 3.4 (Web, native WebSocket, Spring JDBC, HikariCP, JJWT, BCrypt, BouncyCastle Web Push)
+- **Frontend**: React 19 + Vite + Tailwind CSS in **plain JavaScript** (`.jsx`/`.js`)
+- **Database**: PostgreSQL (Neon, `prepareThreshold=0` for PgBouncer pooled connections)
+- **Scaling (optional)**: Redis pub/sub + distributed simulator leader lock + Redis chat rate limit (enabled only when `REDIS_URL` is set)
+- **AI**: Groq (`qwen/qwen3.8-27b`) behind one swappable `LlmProvider` interface (`backend/src/main/java/com/krikbuzz/ai/LlmProvider.java`), with deterministic/template fallbacks when `GROQ_API_KEY` is unset or rate-limited
 
 ## Architecture Diagram
 
 ```mermaid
 flowchart LR
-    Browser["React + Vite Client<br/>(HTTP + WS)"] -->|"/api/* & /ws"| Express["Express + Native ws Server<br/>(Single Render Service - Ohio)"]
-    Express --> Sim["Continuous Simulator<br/>(2.5s tick, never resets seq)"]
-    Express --> Pred["Predictions Engine<br/>(Boundary lock + idempotent scoring)"]
-    Express --> AI["AI Services<br/>(Groq / Mock Fallback)"]
-    AI --> Guard["Number Guard + Prompt Injection Filter"]
-    Express --> PubSub["Pub/Sub Adapter<br/>(Local or Redis if REDIS_URL set)"]
-    PubSub --> Express
-    Express -->|"Pooled DATABASE_URL"| Neon["Neon PostgreSQL<br/>(production / test branches)"]
-    Migrate["Prisma Migrations / Push"] -.->|"Direct DATABASE_URL_UNPOOLED"| Neon
+    Browser["React + Vite Client<br/>(Plain JS, PWA + Voice)"] -->|"/api/* & /ws"| Spring["Spring Boot 3.4 + Native WS<br/>(Single Docker Service - Ohio)"]
+    Spring --> Sim["SimulatorService<br/>(2.5s tick, never resets seq)"]
+    Spring --> Pred["PredictionService<br/>(Boundary lock + idempotent scoring)"]
+    Spring --> AI["Groq AI Services<br/>(LlmProvider + Fallbacks)"]
+    AI --> Guard["NumberGuard + Injection Filter"]
+    Spring --> PubSub["PubSubService<br/>(Local or Redis if REDIS_URL set)"]
+    PubSub --> Spring
+    Spring -->|"HikariCP + JDBC"| Neon["Neon PostgreSQL<br/>(production / test branches)"]
 ```
 
 ## API Contract
@@ -44,92 +44,39 @@ flowchart LR
 | `POST` | `/api/matches/:id/ask` | Public/Bearer | `{question}` → `{"answer":"..."}` |
 | `POST` | `/api/matches/:id/simulate` | Admin | Advances one ball |
 | `GET` | `/api/push/vapid-public-key` | Public | Returns `{publicKey}` for Web Push wicket alerts |
-| `POST` | `/api/push/subscribe` | Public/Bearer | Saves Web Push subscription for wicket alerts |
+| `POST` | `/api/push/subscribe` | Public/Bearer | Saves Web Push subscription |
 | `POST` | `/api/push/unsubscribe` | Public | Removes a Web Push subscription |
-
-## Bonus Features Included
-
-- **Offline PWA Scorecard**: `manifest.webmanifest`, SVG app icons, and `sw.js` cache the app shell and scorecard APIs (`network-first` with offline fallback), backed by a `localStorage` snapshot and an offline status banner.
-- **Wicket Push Notifications**: Full Web Push (`web-push` + VAPID keys + `PushSubscription` table) triggered asynchronously on every wicket (with automatic `404`/`410` endpoint cleanup), plus in-tab `Notification` fallback and an animated `WICKET!` toast.
-- **Voice "Ask the Match"**: Microphone button powered by the Web Speech API (`en-IN`) transcribes spoken questions and submits them directly to `/api/matches/:id/ask`, with optional *Read aloud* (`speechSynthesis`).
 
 ## Local Setup
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Configure environment variables:
-   - Copy `.env.example` to `.env` and fill in `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` (and optionally `GROQ_API_KEY`, `REDIS_URL`).
-   - Put Neon `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) in `.env.local` (or `.env`).
-   - Put a **separate** Neon `test` branch in `.env.test` so automated tests never touch production.
-3. Push schema & seed:
-   ```bash
-   npm run db:push
-   npm run db:seed
-   ```
-4. Build & start:
-   ```bash
-   npm run build
-   npm start
-   ```
-   Open `http://localhost:3000`.
-   - Set `SIM_ENABLED=false` during development if you want to pause auto-simulated deliveries.
+Requirements: **Java 21**, **Maven 3.9+**, **Node.js 20+**, and a PostgreSQL `DATABASE_URL` in `.env` (or `.env.local`).
 
-## Testing & Load Test
+```bash
+# 1. Build plain JavaScript frontend
+npm install
+npm run build:client
 
-- **Unit + contract tests** (strictly uses `.env.test` and refuses to run against `production`):
-  ```bash
-  npm test
-  ```
-- **50-client WebSocket load & reconnect replay test**:
-  ```bash
-  BASE_URL=http://localhost:3000 npm run load-test
-  ```
-  (Pass `ADMIN_TOKEN=<jwt>` if testing against an instance where `SIM_ENABLED=false`.)
+# 2. Run JUnit 5 tests & build Spring Boot JAR
+mvn -f backend/pom.xml test package
 
-## How Reconnect Replay Works
+# 3. Run the server (serves frontend + /api + /ws on http://localhost:3000)
+java -jar backend/target/krikbuzz-live-1.0.0.jar
+```
 
-When a client connects to `/ws?matchId=demo&since=N`, the server follows a gap-free 4-step sequence:
-1. **Subscribe & buffer first**: add the socket to the match room with `buffering = true`. Any live ball arriving while the DB is queried goes into the socket's buffer.
-2. **Replay missed balls**: query PostgreSQL for `seq > N ORDER BY seq ASC` and send them in order, tracking `lastSentSeq`.
-3. **Flush & deduplicate**: drain buffered live events; skip any `ball` with `seq <= lastSentSeq`.
-4. **Go live**: switch `buffering = false` and keep streaming with ping/pong heartbeats.
+Run the 50-client WebSocket load test (plain JavaScript):
+```bash
+BASE_URL=https://krikbuzz-live-t8n1.onrender.com node scripts/load-test.mjs
+```
 
-On the client, `useMatchSocket` reconnects with exponential backoff + jitter using `?since=<lastSeenSeq>` and deduplicates by `seq`. Because `seq` never resets even when the match loops, reconnect replay stays continuous forever.
+## Key Java Files (Walkthrough Cheat Sheet)
 
-## How AI Hallucination Is Prevented
+- `backend/src/main/java/com/krikbuzz/domain/ScoringEngine.java` — pure scoring, overs, run rate, cross-boundary `getNextPredictionTarget`
+- `backend/src/main/java/com/krikbuzz/domain/PredictionRules.java` — bucket classification (`0-5`, `6-10`, `11+`) & exact (10) / adjacent (3) scoring
+- `backend/src/main/java/com/krikbuzz/ws/MatchWebSocketHandler.java` — native WebSocket **subscribe → buffer → DB replay → flush & dedupe** + heartbeat
+- `backend/src/main/java/com/krikbuzz/ai/NumberGuard.java` — stops AI hallucinations by rejecting any number missing from DB facts + prompt injection filter
+- `backend/src/main/java/com/krikbuzz/service/MatchService.java` — transactional ball creation, never-resetting `seq`, seamless loop transition
+- `backend/src/main/java/com/krikbuzz/service/PredictionService.java` — lock checks (`409`), unique per loop, idempotent scoring, leaderboard
+- `backend/src/main/java/com/krikbuzz/service/ModerationService.java` — Groq AI moderation + normalized word filter fallback (`422`)
+- `backend/src/main/java/com/krikbuzz/service/StatsService.java` — deterministic DB facts builder & Ask the Match
 
-1. **All stats are computed in code** from PostgreSQL (`server/src/services/statsService.ts`), never guessed by the LLM.
-2. **Strict prompt & injection guard**: user questions are checked for override patterns and wrapped inside `<question>` delimiters. The LLM must reply `CANNOT_ANSWER` when facts don't cover the question.
-3. **Numeric verification (`numberGuard.ts`)**: every number in the LLM's answer is extracted and checked against the exact set of numbers present in the DB `facts` JSON. Any answer containing even one ungrounded number is rejected immediately.
-4. **Safe fallbacks**: if `GROQ_API_KEY` is unset, slow, or rate-limited, commentary uses templates, moderation uses a normalized word filter, and Ask uses deterministic code phrasing.
-
-## What Breaks First at 100,000 Fans (and How to Fix It)
-
-1. **Single Node process memory & WebSocket fan-out**: 100k concurrent TLS WebSocket sockets saturate file descriptors, RAM, and single-threaded JSON serialization loops.
-   - *Fix*: Run multiple horizontally scaled WS gateway pods behind a load balancer using Redis Pub/Sub (or Kafka/NATS) to distribute each ball once per pod, and serialize each broadcast JSON payload once before sending to all sockets in the room.
-2. **Database reads during mass reconnect storms** (e.g., server restart or Wi-Fi drop): 100k clients hitting `SELECT * FROM Ball WHERE seq > N` simultaneously will overwhelm Postgres.
-   - *Fix*: Cache the latest ~500 balls per match in a Redis sorted set/ring buffer so reconnect replays hit RAM in O(log N) instead of Postgres; add jittered exponential backoff on clients.
-3. **Leaderboard & chat DB writes/reads**: synchronous `SUM(points)` scans across huge `Prediction` tables and unbatched chat broadcasts stall the event loop.
-   - *Fix*: Maintain an incremental Redis sorted set (`ZINCRBY`) for live leaderboard reads and batch-write chat/analytics asynchronously.
-4. **LLM rate limits & cost**: 100k fans typing in Ask/Chat would burn Groq quotas instantaneously.
-   - *Fix*: Generate commentary & innings summaries once per match event (never per user), cache common Ask answers briefly, and apply per-user + global rate limits with deterministic fallbacks.
-
-## Deploying on Render (Ohio Region)
-
-1. Push this repo to GitHub (`.env`, `.env.local`, `.env.test`, and `.neon` are gitignored).
-2. In Render Dashboard → **New → Web Service** (or **Blueprint** using `render.yaml`).
-3. Choose region **Ohio (US East)** so the service sits right next to the Neon `aws-us-east-2` database.
-4. Build Command: `npm ci && npm run build`
-5. Start Command: `node server/dist/index.js`
-6. Set Environment Variables in Render:
-   - `NODE_ENV=production`
-   - `DATABASE_URL` (Neon **pooled** URL)
-   - `DATABASE_URL_UNPOOLED` (Neon **direct** URL)
-   - `JWT_SECRET` (generate a strong random string)
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`
-   - `SIM_ENABLED=true`, `SIM_INTERVAL_MS=2500`, `MATCH_OVERS=5`
-   - `GROQ_API_KEY` (optional — works with safe fallbacks without it)
-7. Run `npm run db:seed` once (or from Render Shell) so the admin user and `"demo"` match exist.
-8. Verify `/api/health` returns `{"status":"ok"}`.
+*(Previous TypeScript version is preserved safely on git branch `ts-backup`.)*

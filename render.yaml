@@ -1,15 +1,12 @@
 services:
   - type: web
     name: krikbuzz-live
-    runtime: node
+    runtime: docker
     region: ohio
     plan: free
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: node server/dist/index.js
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: SIM_ENABLED
         value: "true"
       - key: SIM_INTERVAL_MS

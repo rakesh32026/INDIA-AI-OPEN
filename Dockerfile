@@ -1,31 +1,23 @@
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-COPY package.json package-lock.json tsconfig.base.json ./
-COPY shared/package.json ./shared/
-COPY server/package.json ./server/
-COPY client/package.json ./client/
-
-RUN npm ci
-
-COPY shared ./shared
-COPY server ./server
-COPY client ./client
-
+# Stage 1: Build plain JavaScript React frontend
+FROM node:22-alpine AS frontend
+WORKDIR /app/client
+COPY client/package.json ./
+RUN npm install --no-audit --no-fund
+COPY client/ ./
 RUN npm run build
 
-FROM node:22-alpine AS runner
+# Stage 2: Build Java 21 Spring Boot backend (includes built frontend in static/)
+FROM maven:3.9-eclipse-temurin-21 AS backend
+WORKDIR /app/backend
+COPY backend/pom.xml ./
+RUN mvn -q -B dependency:go-offline
+COPY backend/src ./src
+COPY --from=frontend /app/client/dist ./src/main/resources/static
+RUN mvn -q -B -DskipTests package
+
+# Stage 3: Minimal Java 21 runtime image
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-ENV NODE_ENV=production
-
-COPY package.json package-lock.json ./
-COPY shared/package.json ./shared/
-COPY server/package.json ./server/
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/shared/dist ./shared/dist
-COPY --from=builder /app/server/dist ./server/dist
-COPY --from=builder /app/server/prisma ./server/prisma
-COPY --from=builder /app/client/dist ./client/dist
-
+COPY --from=backend /app/backend/target/krikbuzz-live-1.0.0.jar app.jar
 EXPOSE 3000
-CMD ["node", "server/dist/index.js"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
